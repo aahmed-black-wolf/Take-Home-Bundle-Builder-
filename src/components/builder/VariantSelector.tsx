@@ -22,7 +22,7 @@ export function VariantSelector({ variants, activeId, onSelect }: Props) {
             aria-checked={active}
             onClick={() => onSelect(variant.id)}
             className={
-              "flex items-center gap-1.5 rounded-chip border px-2 py-1 text-[13px] font-medium transition-colors " +
+              "flex items-center gap-1.5 rounded-chip border px-2 py-1 text-[13px] font-medium transition-all active:scale-95 " +
               (active
                 ? "border-active text-ink ring-1 ring-active"
                 : "border-line text-ink-soft hover:border-ink-faint")

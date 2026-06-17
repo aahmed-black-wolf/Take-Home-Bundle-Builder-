@@ -17,7 +17,7 @@ export function PlanCard({ plan }: { plan: Product }) {
       aria-checked={selected}
       onClick={() => selectPlan(plan.id)}
       className={
-        "relative flex w-full items-center gap-4 rounded-card border bg-white p-4 text-left transition-colors sm:p-5 " +
+        "relative flex w-full items-center gap-4 rounded-card border bg-white p-4 text-left transition-all duration-200 active:scale-[0.99] sm:p-5 " +
         (selected ? "border-brand shadow-card" : "border-line hover:border-ink-faint")
       }
     >

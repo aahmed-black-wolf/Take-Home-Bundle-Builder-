@@ -37,12 +37,14 @@ export function ProductCard({ product }: { product: Product }) {
   return (
     <article
       className={
-        "relative flex flex-col rounded-card border bg-white p-3 transition-colors sm:p-5 " +
-        (selected ? "border-brand shadow-card" : "border-line")
+        "relative flex flex-col rounded-card border bg-white p-3 transition-all duration-200 sm:p-5 " +
+        (selected
+          ? "border-brand shadow-card"
+          : "border-line hover:-translate-y-0.5 hover:shadow-card")
       }
     >
       {product.badge && (
-        <span className="absolute left-4 top-4 z-10 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">
+        <span className="animate-fade absolute left-4 top-4 z-10 rounded-full bg-brand px-2.5 py-1 text-xs font-semibold text-white">
           {product.badge}
         </span>
       )}
