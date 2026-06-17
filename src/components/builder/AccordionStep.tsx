@@ -56,43 +56,62 @@ export function AccordionStep({ step, onNext }: Props) {
 
         <span className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-brand">
           {selectedCount > 0 && (
-            <span className="whitespace-nowrap">{selectedCount} selected</span>
+            <span key={selectedCount} className="animate-pop whitespace-nowrap">
+              {selectedCount} selected
+            </span>
           )}
-          <ChevronIcon up={open} className="h-4 w-4" />
+          <ChevronIcon
+            className={
+              "h-4 w-4 transition-transform duration-300 " + (open ? "rotate-180" : "")
+            }
+          />
         </span>
       </button>
 
-      {open && (
-        <div className="rounded-2xl bg-panel p-3 sm:p-5">
+      {/* grid-rows 0fr→1fr gives a smooth height transition without measuring. */}
+      <div
+        className={
+          "grid transition-[grid-template-rows] duration-300 ease-out " +
+          (open ? "grid-rows-[1fr]" : "grid-rows-[0fr]")
+        }
+      >
+        <div className="overflow-hidden" aria-hidden={!open}>
           <div
             className={
-              isSingle
-                ? "grid grid-cols-1 gap-3 sm:gap-4"
-                : "grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2"
+              "rounded-2xl bg-panel p-3 sm:p-5 " + (open ? "" : "pointer-events-none")
             }
           >
-            {step.products.map((product) =>
-              isSingle ? (
-                <PlanCard key={product.id} plan={product} />
-              ) : (
-                <ProductCard key={product.id} product={product} />
-              )
+            <div
+              className={
+                isSingle
+                  ? "grid grid-cols-1 gap-3 sm:gap-4"
+                  : "grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2"
+              }
+            >
+              {step.products.map((product) =>
+                isSingle ? (
+                  <PlanCard key={product.id} plan={product} />
+                ) : (
+                  <ProductCard key={product.id} product={product} />
+                )
+              )}
+            </div>
+
+            {step.nextLabel && onNext && (
+              <div className="mt-5 flex justify-center">
+                <button
+                  type="button"
+                  tabIndex={open ? 0 : -1}
+                  onClick={onNext}
+                  className="rounded-full bg-brand px-8 py-3 text-sm font-semibold text-white transition-all hover:bg-brand-dark active:scale-95"
+                >
+                  {step.nextLabel}
+                </button>
+              </div>
             )}
           </div>
-
-          {step.nextLabel && onNext && (
-            <div className="mt-5 flex justify-center">
-              <button
-                type="button"
-                onClick={onNext}
-                className="rounded-full bg-brand px-8 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
-              >
-                {step.nextLabel}
-              </button>
-            </div>
-          )}
         </div>
-      )}
+      </div>
     </section>
   );
 }
