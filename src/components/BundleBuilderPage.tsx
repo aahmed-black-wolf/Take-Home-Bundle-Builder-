@@ -44,9 +44,11 @@ export function BundleBuilderPage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
-          <div>{ready && catalog ? <Builder catalog={catalog} /> : <BuilderSkeleton />}</div>
-          <div className="lg:sticky lg:top-8 lg:self-start">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px] xl:gap-8">
+          <div className="min-w-0">
+            {ready && catalog ? <Builder catalog={catalog} /> : <BuilderSkeleton />}
+          </div>
+          <div className="min-w-0 xl:sticky xl:top-8 xl:self-start">
             {ready && catalog ? <ReviewPanel catalog={catalog} /> : <ReviewSkeleton />}
           </div>
         </div>

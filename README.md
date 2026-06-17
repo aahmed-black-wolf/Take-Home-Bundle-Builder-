@@ -129,8 +129,9 @@ App Router serves as the site favicon automatically.
 - **Persistence** — *Save my system for later* writes the configuration to `localStorage`;
   on reload / return it is **restored exactly** (quantities, active variants, and plan).
 - **Checkout** — placeholder inline confirmation ("Order confirmed — thank you!").
-- **Responsive** — two-column (sticky review) on desktop; single column with full-width
-  cards on tablet/phone, usable down to ~360px.
+- **Responsive** — two-column (sticky review) on wide desktops (≥1280px); single column with
+  full-width cards from iPad Pro portrait (1024px) down to ~360px phones, so the two-column
+  layout never squeezes the cards on mid-size tablets.
 
 ---
 
