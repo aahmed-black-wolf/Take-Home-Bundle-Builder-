@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import { buildSeedState, lineKey, NO_VARIANT } from "@/lib/catalog";
+import { buildSeedState, lineKey, NO_VARIANT, sanitizePersisted } from "@/lib/catalog";
 import type { Catalog } from "@/lib/types";
 
 const STORAGE_KEY = "wyze-bundle-builder/v1";
@@ -59,13 +59,14 @@ export const useBundleStore = create<BundleState>((set, get) => ({
   hydrate: (catalog) => {
     if (get().hydrated) return;
     const seed = buildSeedState(catalog);
-    const saved = readSaved();
+    // Sanitize against the catalog so a stale/foreign payload can't break render.
+    const saved = sanitizePersisted(catalog, readSaved());
     if (saved) {
       set({
-        quantities: saved.quantities ?? {},
-        planId: saved.planId ?? null,
+        quantities: saved.quantities,
+        planId: saved.planId,
         // Keep seed defaults for any product the saved state didn't track.
-        activeVariant: { ...seed.activeVariant, ...(saved.activeVariant ?? {}) },
+        activeVariant: { ...seed.activeVariant, ...saved.activeVariant },
         hydrated: true,
       });
     } else {

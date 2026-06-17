@@ -40,6 +40,71 @@ export function findProduct(
   return undefined;
 }
 
+export interface PersistedSelection {
+  quantities: Record<string, number>;
+  planId: string | null;
+  activeVariant: Record<string, string>;
+}
+
+/**
+ * Defensively coerces a persisted payload (which may be stale, hand-edited, or
+ * from an older schema) into valid selection state. Unknown products/variants,
+ * non-positive or non-numeric quantities, and invalid plan ids are dropped so a
+ * bad localStorage value can never break rendering.
+ */
+export function sanitizePersisted(
+  catalog: Catalog,
+  raw: unknown
+): PersistedSelection | null {
+  if (!raw || typeof raw !== "object") return null;
+  const data = raw as Partial<PersistedSelection>;
+
+  const validQtyKeys = new Set<string>();
+  const variantIdsByProduct = new Map<string, Set<string>>();
+  const planIds = new Set<string>();
+
+  for (const step of catalog.steps) {
+    for (const product of step.products) {
+      if (step.selectionType === "single") {
+        planIds.add(product.id);
+        continue;
+      }
+      if (product.variants.length === 0) {
+        validQtyKeys.add(lineKey(product.id, NO_VARIANT));
+      } else {
+        const ids = new Set(product.variants.map((v) => v.id));
+        variantIdsByProduct.set(product.id, ids);
+        for (const id of ids) validQtyKeys.add(lineKey(product.id, id));
+      }
+    }
+  }
+
+  const quantities: Record<string, number> = {};
+  if (data.quantities && typeof data.quantities === "object" && !Array.isArray(data.quantities)) {
+    for (const [key, value] of Object.entries(data.quantities)) {
+      const qty = Math.floor(Number(value));
+      if (validQtyKeys.has(key) && Number.isFinite(qty) && qty > 0) {
+        quantities[key] = qty;
+      }
+    }
+  }
+
+  const planId =
+    typeof data.planId === "string" && planIds.has(data.planId) ? data.planId : null;
+
+  const activeVariant: Record<string, string> = {};
+  if (data.activeVariant && typeof data.activeVariant === "object" && !Array.isArray(data.activeVariant)) {
+    for (const [productId, variantId] of Object.entries(data.activeVariant)) {
+      const ids = variantIdsByProduct.get(productId);
+      if (ids && typeof variantId === "string" && ids.has(variantId)) {
+        activeVariant[productId] = variantId;
+      }
+    }
+  }
+
+  return { quantities, planId, activeVariant };
+}
+
 /** Builds the default selection state from the catalog seed values. */
 export function buildSeedState(catalog: Catalog): {
   quantities: Record<string, number>;
