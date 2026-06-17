@@ -23,7 +23,7 @@ export function QuantityStepper({
   const minusDisabled = disabled || value <= 0;
   const compact = variant === "compact";
   const btn =
-    "flex items-center justify-center rounded-lg border border-line text-ink transition-colors disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:bg-panel " +
+    "flex items-center justify-center rounded-lg border border-line text-ink transition-all enabled:active:scale-90 disabled:opacity-40 disabled:cursor-not-allowed enabled:hover:bg-panel enabled:hover:border-ink-faint " +
     (compact ? "h-7 w-7" : "h-9 w-9");
 
   return (
@@ -44,7 +44,10 @@ export function QuantityStepper({
         }
         aria-live="polite"
       >
-        {value}
+        {/* keying by value remounts the span so it re-plays the pop animation */}
+        <span key={value} className="inline-block animate-pop">
+          {value}
+        </span>
       </span>
       <button
         type="button"

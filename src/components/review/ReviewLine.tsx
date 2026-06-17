@@ -12,7 +12,7 @@ export function ReviewLine({ line }: { line: Line }) {
   const decrement = useBundleStore((s) => s.decrement);
 
   return (
-    <div className="flex items-center gap-3 py-3">
+    <div className="animate-line flex items-center gap-3 py-3">
       <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-white">
         {line.image ? (
           <Image

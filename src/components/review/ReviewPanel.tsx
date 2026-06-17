@@ -103,7 +103,10 @@ export function ReviewPanel({ catalog }: { catalog: Catalog }) {
         </div>
 
         {totals.savings > 0 && (
-          <p className="mt-3 rounded-lg bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand">
+          <p
+            key={Math.round(totals.savings * 100)}
+            className="animate-pop mt-3 rounded-lg bg-brand/10 px-3 py-2 text-center text-sm font-semibold text-brand"
+          >
             Congrats! You&apos;re saving {formatPrice(totals.savings)} on your security bundle!
           </p>
         )}
@@ -112,17 +115,21 @@ export function ReviewPanel({ catalog }: { catalog: Catalog }) {
           type="button"
           onClick={() => setCheckedOut(true)}
           disabled={empty}
-          className="mt-4 w-full rounded-full bg-brand py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-50"
+          className="mt-4 w-full rounded-full bg-brand py-3.5 text-sm font-semibold text-white transition-all hover:bg-brand-dark active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {checkedOut ? "Order confirmed — thank you! 🎉" : "Checkout"}
+          <span key={checkedOut ? "done" : "idle"} className="inline-block animate-fade">
+            {checkedOut ? "Order confirmed — thank you! 🎉" : "Checkout"}
+          </span>
         </button>
 
         <button
           type="button"
           onClick={handleSave}
-          className="mt-3 w-full text-center text-sm font-medium text-ink-soft underline underline-offset-2 hover:text-ink"
+          className="mt-3 w-full text-center text-sm font-medium text-ink-soft underline underline-offset-2 transition-colors hover:text-ink"
         >
-          {saved ? "Saved — we'll keep your system for later ✓" : "Save my system for later"}
+          <span key={saved ? "saved" : "idle"} className="inline-block animate-fade">
+            {saved ? "Saved — we'll keep your system for later ✓" : "Save my system for later"}
+          </span>
         </button>
       </div>
     </aside>
