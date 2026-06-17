@@ -78,8 +78,30 @@ real backend route and is the query function used for any client refetch.
 The catalog is available immediately (server-hydrated), but the **shopper's selection lives
 in `localStorage` and is client-only**. To avoid a server/client hydration mismatch, the
 interactive UI renders **skeletons on the server and on first client paint**, then swaps to
-the real builder/review once the Zustand store has restored from storage (one tick after
-mount). See `BundleBuilderPage` and `components/ui/Skeletons.tsx`.
+the real builder/review once the Zustand store has restored from storage. Because both the
+server-hydrated data and the stored selection resolve almost instantly, the skeleton is held
+for a short **minimum display time** (`MIN_SKELETON_MS` in `BundleBuilderPage`) so the loading
+state is actually perceptible instead of flashing by in one frame. The skeleton shapes mirror
+the real layout (`components/ui/Skeletons.tsx`).
+
+### Motion / micro-interactions
+
+Tasteful, CSS-only animations (no animation library), all disabled under
+`prefers-reduced-motion`:
+
+- **Accordion** expands/collapses with a smooth `grid-template-rows: 0fr → 1fr` height
+  transition; the chevron rotates 180°.
+- **Quantity steppers** — buttons depress on press (`active:scale`); the number "pops" each
+  time it changes.
+- **Variant chips** depress on press; **product cards** lift slightly on hover and animate the
+  selected-border transition; the discount **badge** fades in.
+- **Review panel** — line items **fade/slide in** as variants appear; the savings callout pops
+  when the amount changes; Checkout/Save buttons depress and their confirmation text fades in.
+
+### Favicon
+
+A brand mark (shield + camera lens on the brand purple) lives at `src/app/icon.svg`, which the
+App Router serves as the site favicon automatically.
 
 ---
 
