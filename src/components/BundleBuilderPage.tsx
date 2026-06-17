@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useCatalog } from "@/hooks/useCatalog";
 import { useBundleStore } from "@/store/useBundleStore";
 import { Builder } from "./builder/Builder";
 import { ReviewPanel } from "./review/ReviewPanel";
 import { BuilderSkeleton, ReviewSkeleton } from "./ui/Skeletons";
 
+// Keep the skeleton on screen briefly so the loading state is perceptible even
+// when the server-hydrated data and stored selection resolve almost instantly.
+const MIN_SKELETON_MS = 650;
+
 export function BundleBuilderPage() {
   const { data: catalog, isError, refetch } = useCatalog();
   const hydrate = useBundleStore((s) => s.hydrate);
   const hydrated = useBundleStore((s) => s.hydrated);
+  const [minElapsed, setMinElapsed] = useState(false);
 
   // Restore the saved system (or seed the design defaults) once the catalog
   // is available on the client. Until then we render skeletons.
@@ -18,7 +23,12 @@ export function BundleBuilderPage() {
     if (catalog) hydrate(catalog);
   }, [catalog, hydrate]);
 
-  const ready = Boolean(catalog) && hydrated;
+  useEffect(() => {
+    const t = window.setTimeout(() => setMinElapsed(true), MIN_SKELETON_MS);
+    return () => window.clearTimeout(t);
+  }, []);
+
+  const ready = Boolean(catalog) && hydrated && minElapsed;
 
   return (
     <main className="mx-auto w-full max-w-[1320px] px-4 py-8 sm:px-6 lg:py-12">
